@@ -338,22 +338,6 @@
         "type": "github"
       }
     },
-    "ghostty-shaders": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1793726678,
-        "narHash": "sha256-ixShV7afxxD1k9+gCeLBTfsGGxHuNZjKM5OwAkdtiqw=",
-        "owner": "hackr-sh",
-        "repo": "ghostty-shaders",
-        "rev": "6b3e4d1c88e62989e5fa626a9fa59b4a8664ce6f",
-        "type": "github"
-      },
-      "original": {
-        "owner": "hackr-sh",
-        "repo": "ghostty-shaders",
-        "type": "github"
-      }
-    },
     "git-hooks": {
       "inputs": {
         "flake-compat": [
@@ -944,7 +928,6 @@
         "firefox-extensions-declarative": "firefox-extensions-declarative",
         "flake-file": "flake-file",
         "flake-parts": "flake-parts",
-        "ghostty-shaders": "ghostty-shaders",
         "home-manager": "home-manager",
         "hpf-passwd": "hpf-passwd",
         "ignis": "ignis",

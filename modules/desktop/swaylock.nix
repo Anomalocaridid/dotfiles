@@ -1,11 +1,4 @@
-{ inputs, ... }:
 {
-  # Shaders for ghostty terminal
-  flake-file.inputs.ghostty-shaders = {
-    url = "github:hackr-sh/ghostty-shaders";
-    flake = false;
-  };
-
   flake.modules = {
     # Needed for swaylock-plugin to unlock
     nixos.general.security.pam.services.swaylock-plugin = { };
@@ -29,7 +22,7 @@
             pkgs.writeShellApplication {
               name = "screensaver.sh";
               runtimeInputs = with pkgs; [
-                ghostty # Heavily relies on ghostty-specific features
+                handlr-regex
                 windowtolayer
                 asciiquarium-transparent
                 cbonsai
@@ -63,22 +56,11 @@
                     "while true; do script --quiet --log-out /dev/null --command fastfetch | pv -qL 200; done"
                   )
 
-                  # Each shader matches up with a wallpaper
-                  readonly SHADERS=(
-                    "water"
-                    "bloom"
-                    "cineShader-Lava"
-                    "gears-and-belts"
-                    "cubes"
-                    "sin-interference"
-                    "matrix-hallway"
-                    "in-game-crt"
-                  )
-
                   index=$((RANDOM % ''${#SCREENSAVERS[@]}))
 
                   # TODO: figure out why using `timeout` to periodically change screensavers tends to fail
-                  windowtolayer ghostty --custom-shader="${inputs.ghostty-shaders}/''${SHADERS[$index]}.glsl" -e sh -c "''${SCREENSAVERS[$index]}"
+                  # NOTE: foot requires `--dummy-seat` because it does not support running with no seats
+                  windowtolayer --dummy-seat handlr launch x-scheme-handler/terminal -- sh -c "''${SCREENSAVERS[$index]}"
                 '';
             }
           );

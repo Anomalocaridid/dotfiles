@@ -29,8 +29,8 @@ in
                 pkgs.writeShellApplication {
                   name = "ocr.sh";
                   runtimeInputs = with pkgs; [
+                    # TODO: uncomment once blocking flag is added
                     # handlr-regex
-                    ghostty
                     ocrmypdf
                     config.programs.sioyek.package
                     libnotify
@@ -38,9 +38,9 @@ in
                   text = ''
                     readonly file_path="''${1/%.pdf/_ocr.pdf}"
                     # Run OCR and show output in terminal window
-                    # handlr launch x-scheme-handler/terminal -- --class='com.terminal.ocrmypdf' -e ocrmypdf "$1" "$file_path" && sioyek "$file_path"
+                    # handlr launch x-scheme-handler/terminal -- --app-id='com.terminal.ocrmypdf' ocrmypdf "$1" "$file_path" && sioyek "$file_path"
                     # TODO: replace with handlr-regex once blocking flag is added
-                    ghostty --class='com.terminal.ocrmypdf' -e ocrmypdf "$1" "$file_path"
+                    foot --app-id='ocrmypdf' -e ocrmypdf --mode redo "$1" "$file_path"
                     # Open OCR PDF file in sioyek
                     sioyek --reuse-window "$file_path"
                     notify-send --icon=document-viewer "Sioyek OCRmyPDF Script" "Finished processing '$1'"

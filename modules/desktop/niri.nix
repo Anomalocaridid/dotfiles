@@ -148,7 +148,7 @@ in
                     # Non-interactive script dialogues
                     {
                       # Used in sioyek OCRmyPDF script
-                      match._props.app-id = "^com\\.terminal\\.ocrmypdf$";
+                      match._props.app-id = "^ocrmypdf$";
                       open-floating = true;
                       open-focused = false;
                     }
@@ -184,6 +184,12 @@ in
                         title = "dragon";
                       };
                     })
+                    # Let floating windows' blurs reflect other windows instead of just showing the wallpaper
+                    # NOTE: This is more resource-intensive than xray, but I don't use floating windows super often anyways
+                    {
+                      match._props.is-floating = true;
+                      background-effect.xray = false;
+                    }
                   ];
 
                 layer-rule._children = [

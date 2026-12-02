@@ -24,15 +24,21 @@
         };
       };
 
-      xdg.autostart.entries = lib.singleton (
-        pkgs.makeDesktopItem {
-          name = "cava-wallpaper";
-          desktopName = "Cava Wallpaper";
-          exec = "${lib.getExe pkgs.windowtolayer} handlr launch x-scheme-handler/terminal -- --background-opacity=0 --font-size=3 -e ${lib.getExe config.programs.cava.package}";
-          # Make it more concise to get path to desktop file
-          destination = "/";
-        }
-        + "/cava-wallpaper.desktop"
-      );
+      # Systemd service for cava wallpaper
+      # Foot is fast enough that `xdg.autostart.entries` is not viable
+      # Based on wpaperd's service
+      systemd.user.services.cavaWallpaper = {
+        Install.WantedBy = [ config.wayland.systemd.target ];
+        Unit = {
+          Description = "Cava Wallpaper";
+          ConditionEnvironment = "WAYLAND_DISPLAY";
+          PartOf = [ config.wayland.systemd.target ];
+          After = [ config.wayland.systemd.target ];
+        };
+        Service = {
+          ExecStart = "${lib.getExe pkgs.windowtolayer} handlr launch x-scheme-handler/terminal -- --override=colors-dark.alpha=0 --override=colors-dark.blur=no --override=main.font=monospace:size=2 ${lib.getExe config.programs.cava.package}";
+          Restart = "always";
+        };
+      };
     };
 }

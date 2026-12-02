@@ -54,8 +54,6 @@
             enable = true;
             # Use Lix
             package = pkgs.nix-monitored.override { nix = pkgs.lixPackageSets.latest.lix; };
-            # Redundant with ghostty's notifications
-            notify = false;
           };
 
           settings = {
