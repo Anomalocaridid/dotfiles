@@ -18,14 +18,11 @@
           font-family = builtins.head config.fonts.fontconfig.defaultFonts.monospace;
           font-size = 11;
           font-feature = [
-            "ss09" # >>= <<= ||= |=
-            "cv25" # .-
-            "cv26" # :-
-            "cv32" # .=
-            "cv27" # []
-            "cv28" # {. .}
-            "ss06" # \\
-            "ss07" # =~ !~
+            "ss03" # Allow to use any case in all tags (e.g. [todo] and [ToDo] are rendered the same as [TODO])
+            "ss08" # Double headed arrows and reverse arrows ligatures (>>=, -<<, ->>, >>-, ...)
+            "ss09" # Asciitilde equal as not equal to ligature (~=)
+            "ss10" # Approximately equal to and approximately not equal to ligatures (=~, !~)
+            "ss11" # Equal and extra punctuation ligatures (|=, /=, ?=, &=, ...)
           ];
         };
       };
