@@ -154,7 +154,7 @@ in
                     }
                     # Hide password manager from screencasts
                     {
-                      match._props.app-id = "^org\\.keepassxc\\.KeePassXC$";
+                      match._props.app-id = "^org\\.chipass\\.ChiPass$";
                       block-out-from = "screencast";
                     }
                     # Indicate screencasted windows

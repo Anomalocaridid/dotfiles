@@ -2,6 +2,8 @@
   flake.modules.homeManager.general = { config, pkgs, ... }: {
     programs.keepassxc = {
       enable = true;
+      # LLM-free fork of KeepassXC
+      package = pkgs.chipass;
       settings = {
         General = {
           ConfigVersion = 2;
@@ -38,7 +40,6 @@
     };
 
     programs.librewolf = {
-      nativeMessagingHosts = with pkgs; [ keepassxc ];
       policies.ExtensionSettings =
         let
           id = "keepassxc-browser@keepassxc.org";
