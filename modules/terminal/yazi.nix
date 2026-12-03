@@ -63,7 +63,7 @@
         settings = {
           opener.open = [
             {
-              run = ''xdg-open "$1"'';
+              run = "xdg-open %s1";
               desc = "Open";
               orphan = true; # Ensure it stays open after yazi is closed
             }
