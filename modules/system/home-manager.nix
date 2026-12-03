@@ -15,8 +15,5 @@
         backupFileExtension = "bak";
       };
     };
-
-    # Lets Home Manager manage itself
-    homeManager.default.programs.home-manager.enable = true;
   };
 }
