@@ -16,11 +16,12 @@
             less = "bat --paging=always";
             bgrep = lib.getExe pkgs.bat-extras.batgrep;
             man = lib.getExe pkgs.bat-extras.batman;
-            diff = lib.getExe pkgs.bat-extras.batpipe;
+            diff = lib.getExe pkgs.bat-extras.batdiff;
           };
           sessionVariables = {
             PAGER = "bat";
             MANPAGER = "sh -c 'col --no-backspaces --spaces | bat --plain --language=man'";
+            BATDIFF_USE_DELTA = true;
           };
         };
 
