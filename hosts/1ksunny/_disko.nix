@@ -86,7 +86,7 @@
                 };
                 "/persist" = {
                   inherit mountOptions;
-                  mountpoint = "/persist";
+                  mountpoint = persistDir;
                 };
                 "/log" = {
                   inherit mountOptions;
