@@ -90,8 +90,8 @@
                 "plugin-sudope"
               ]
             )
+            # Bundle plugins with dependencies without installing the dependencies globally
             ++ [
-              # Bundle grc plugin with dependencies without installing them globally
               {
                 name = "grc";
                 src = pkgs.runCommand "grc.fish" { } ''
@@ -102,6 +102,16 @@
 
                   substituteInPlace $out/functions/grc.wrap.fish \
                     --replace-fail "command grc" "command ${lib.getExe pkgs.grc}"
+                '';
+              }
+              {
+                name = "done";
+                src = pkgs.runCommand "done.fish" { } ''
+                  cp -r --no-preserve=all ${pkgs.fishPlugins.done.src} $out
+
+                  substituteInPlace $out/conf.d/done.fish \
+                    --replace-fail "jq" "${lib.getExe pkgs.jq}" \
+                    --replace-fail "notify-send" "${lib.getExe' pkgs.libnotify "notify-send"}"
                 '';
               }
             ];

@@ -52,8 +52,12 @@
         nix = {
           monitored = {
             enable = true;
+
             # Use Lix
             package = pkgs.nix-monitored.override { nix = pkgs.lixPackageSets.latest.lix; };
+
+            # Notifications are redundant with fish's done plugin
+            notify = false;
           };
 
           settings = {
