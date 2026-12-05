@@ -75,7 +75,6 @@
       };
     };
     import-tree.url = "github:vic/import-tree";
-    niri-nix.url = "git+https://codeberg.org/BANanaD3V/niri-nix";
     nix-gaming.url = "github:fufexan/nix-gaming";
     nix-index-database = {
       url = "github:Mic92/nix-index-database";

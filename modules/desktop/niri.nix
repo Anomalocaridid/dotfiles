@@ -1,11 +1,8 @@
-{ config, inputs, ... }:
+{ config, ... }:
 let
   inherit (config.flake.meta) wm;
 in
 {
-  # Provides a binary cache, so do not follow inputs
-  flake-file.inputs.niri-nix.url = "git+https://codeberg.org/BANanaD3V/niri-nix";
-
   flake = {
     # Needed for various programs to make theming consistent
     meta.wm = rec {
@@ -22,7 +19,6 @@ in
 
     modules = {
       nixos.general = {
-        imports = [ inputs.niri-nix.nixosModules.default ];
         programs.niri.enable = true;
         # Tell electron apps to use Wayland
         environment.sessionVariables.NIXOS_OZONE_WL = "1";
@@ -36,7 +32,6 @@ in
           ...
         }:
         {
-          imports = [ inputs.niri-nix.homeModules.default ];
           home.packages = with pkgs; [ xwayland-satellite ];
 
           xdg.autostart = {
@@ -104,7 +99,7 @@ in
 
                 overview.workspace-shadow.off = [ ];
 
-                window-rule =
+                _children =
                   let
                     # Move to the corner, do not focus, and give a border;
                     notificationLike =
@@ -127,92 +122,126 @@ in
                   in
                   [
                     {
-                      inherit geometry-corner-radius;
-                      # Lets clients without xdg-decoration protocols have transparent backgrounds
-                      draw-border-with-background = false;
-                      clip-to-geometry = true;
-                      # Open clients to take up maximum space by default
-                      open-maximized = true;
+                      window-rule = {
+                        inherit geometry-corner-radius;
+                        # Lets clients without xdg-decoration protocols have transparent backgrounds
+                        draw-border-with-background = false;
+                        clip-to-geometry = true;
+                        # Open clients to take up maximum space by default
+                        open-maximized = true;
+                      };
                     }
+
                     {
-                      match = [
-                        # Audio control panel
-                        { _props.app-id = "^org\\.pulseaudio\\.pavucontrol$"; }
-                        # Terminal network manager
-                        { _props.app-id = "^com\\.terminal\\.nmtui$"; }
-                        # Script dialog program
-                        { _props.app-id = "^yad$"; }
-                      ];
-                      open-floating = true;
+                      window-rule = {
+                        _children = [
+                          # Audio control panel
+                          { match._props.app-id = "^org\\.pulseaudio\\.pavucontrol$"; }
+                          # Terminal network manager
+                          { match._props.app-id = "^com\\.terminal\\.nmtui$"; }
+                          # Script dialog program
+                          { match._props.app-id = "^yad$"; }
+                        ];
+
+                        open-floating = true;
+                      };
                     }
+
                     # Non-interactive script dialogues
                     {
-                      # Used in sioyek OCRmyPDF script
-                      match._props.app-id = "^ocrmypdf$";
-                      open-floating = true;
-                      open-focused = false;
+                      window-rule = {
+                        # Used in sioyek OCRmyPDF script
+                        match._props.app-id = "^ocrmypdf$";
+                        open-floating = true;
+                        open-focused = false;
+                      };
                     }
+
                     # Hide password manager from screencasts
                     {
-                      match._props.app-id = "^org\\.keepassxc\\.KeePassXC$";
-                      block-out-from = "screencast";
+                      window-rule = {
+                        match._props.app-id = "^org\\.keepassxc\\.KeePassXC$";
+                        block-out-from = "screencast";
+                      };
                     }
-                    # Indicate screencasted windows
+
                     {
-                      match._props.is-window-cast-target = true;
-                      focus-ring = {
-                        active-color = palette.pink.hex;
-                        inactive-color = palette.red.hex;
-                      };
-                      shadow.color = palette.red.hex;
-                      tab-indicator = {
-                        active-color = palette.pink.hex;
-                        inactive-color = palette.red.hex;
-                      };
+                      window-rule =
+                        # Indicate screencasted windows
+                        {
+                          match._props.is-window-cast-target = true;
+                          focus-ring = {
+                            active-color = palette.pink.hex;
+                            inactive-color = palette.red.hex;
+                          };
+                          shadow.color = palette.red.hex;
+                          tab-indicator = {
+                            active-color = palette.pink.hex;
+                            inactive-color = palette.red.hex;
+                          };
+                        };
                     }
+
                     # Steam notifications
-                    (notificationLike "bottom-right" {
-                      match._props = {
-                        app-id = "steam";
-                        title = "^notificationtoasts_\\d+_desktop$";
-                      };
-                    })
-                    # Dragon windows
-                    (notificationLike "top-left" {
-                      match._props = {
-                        app-id = "^dragon-drop$";
-                        title = "dragon";
-                      };
-                    })
+                    {
+                      window-rule = (
+                        notificationLike "bottom-right" {
+                          match._props = {
+                            app-id = "steam";
+                            title = "^notificationtoasts_\\d+_desktop$";
+                          };
+                        }
+                      );
+                    }
+
+                    {
+                      window-rule =
+                        # Dragon windows
+                        (
+                          notificationLike "top-left" {
+                            match._props = {
+                              app-id = "^dragon-drop$";
+                              title = "dragon";
+                            };
+                          }
+                        );
+                    }
+
                     # Let floating windows' blurs reflect other windows instead of just showing the wallpaper
                     # NOTE: This is more resource-intensive than xray, but I don't use floating windows super often anyways
                     {
-                      match._props.is-floating = true;
-                      background-effect.xray = false;
+                      window-rule = {
+                        match._props.is-floating = true;
+                        background-effect.xray = false;
+                      };
+                    }
+
+                    # Let various UI components have shadows
+                    {
+                      layer-rule = {
+                        inherit geometry-corner-radius;
+
+                        _children = [
+                          { match._props.namespace = "^launcher$"; }
+                          { match._props.namespace = "^notifications$"; }
+                        ];
+
+                        shadow.on = [ ];
+                      };
+                    }
+
+                    # Put wallpapers in overview
+                    {
+                      layer-rule = {
+                        _children = [
+                          { match._props.namespace = "^$"; } # cava in windowtolayer
+                          { match._props.namespace = "^wpaperd.*$"; }
+                        ];
+
+                        place-within-backdrop = true;
+                      };
                     }
                   ];
-
-                layer-rule._children = [
-                  # Let various UI components have shadows
-                  {
-                    inherit geometry-corner-radius;
-
-                    match = [
-                      { _props.namespace = "^launcher$"; }
-                      { _props.namespace = "^notifications$"; }
-                    ];
-
-                    shadow.on = [ ];
-                  }
-                  # Put wallpapers in overview
-                  {
-                    match = [
-                      { _props.namespace = "^$"; } # cava in windowtolayer
-                      { _props.namespace = "^wpaperd.*$"; }
-                    ];
-                    place-within-backdrop = true;
-                  }
-                ];
 
                 animations = {
                   window-open = {
