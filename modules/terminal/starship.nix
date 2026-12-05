@@ -1,7 +1,7 @@
 {
   flake.modules.homeManager.general = { config, lib, ... }: {
     programs.starship = {
-      enable = true;
+      # enable = true;
       enableTransience = true;
       settings =
         let

@@ -75,6 +75,10 @@
       };
     };
     import-tree.url = "github:vic/import-tree";
+    kuina = {
+      url = "git+https://codeberg.org/eviefp/kuina.git";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nix-gaming.url = "github:fufexan/nix-gaming";
     nix-index-database = {
       url = "github:Mic92/nix-index-database";
