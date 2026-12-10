@@ -26,16 +26,15 @@ in
         home.packages = with pkgs; [ packwiz ];
 
         programs.prismlauncher =
-          # TODO: Uncomment when https://github.com/NixOS/nixpkgs/issues/576888 is resolved
-          # let
-          #   graalvm-ce-21 = pkgs.graalvmPackages.buildGraalvm rec {
-          #     version = "21.0.2";
-          #     src = pkgs.fetchurl {
-          #       url = "https://github.com/graalvm/graalvm-ce-builds/releases/download/jdk-${version}/graalvm-community-jdk-${version}_linux-x64_bin.tar.gz";
-          #       hash = "sha256-sEgGmqo6mbhPW5V7FizBgaMqQzDLw1QCdmNjxb52rkg=";
-          #     };
-          #   };
-          # in
+          let
+            graalvm-ce-21 = pkgs.graalvmPackages.buildGraalvm rec {
+              version = "21.0.2";
+              src = pkgs.fetchurl {
+                url = "https://github.com/graalvm/graalvm-ce-builds/releases/download/jdk-${version}/graalvm-community-jdk-${version}_linux-x64_bin.tar.gz";
+                hash = "sha256-sEgGmqo6mbhPW5V7FizBgaMqQzDLw1QCdmNjxb52rkg=";
+              };
+            };
+          in
           {
             enable = true;
 
@@ -43,19 +42,18 @@ in
               # Needed for certain mods like VinURL
               additionalPrograms = with pkgs; [ ffmpeg ];
 
+              # TODO: Uncomment when https://github.com/NixOS/nixpkgs/issues/576888 is resolved
               jdks = with pkgs.graalvmPackages; [
                 # JDK 25
                 graalvm-ce
                 # JDK 21
-                # TODO: Uncomment when https://github.com/NixOS/nixpkgs/issues/576888 is resolved
-                # graalvm-ce-21
+                graalvm-ce-21
               ];
             };
 
             settings = {
               # Set default java path
-              # TODO: Uncomment when https://github.com/NixOS/nixpkgs/issues/576888 is resolved
-              # JavaPath = lib.getExe graalvm-ce-21;
+              JavaPath = lib.getExe graalvm-ce-21;
               ApplicationTheme = "system"; # Use system Qt theme
               AutomaticJavaDownload = false;
               AutomaticJavaSwitch = true;
