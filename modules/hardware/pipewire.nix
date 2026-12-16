@@ -1,25 +1,17 @@
-{ inputs, ... }:
 {
   flake.modules = {
-    nixos = {
-      desktop = {
-        imports = [ inputs.nix-gaming.nixosModules.pipewireLowLatency ];
-        services.pipewire.lowLatency.enable = true;
-      };
+    nixos.general = {
+      # Needed for pipewire to work in real time
+      security.rtkit.enable = true;
 
-      general = {
-        # Needed for pipewire to work in real time
-        security.rtkit.enable = true;
-
-        # Enable sound.
-        services.pipewire = {
+      # Enable sound.
+      services.pipewire = {
+        enable = true;
+        alsa = {
           enable = true;
-          alsa = {
-            enable = true;
-            support32Bit = true;
-          };
-          pulse.enable = true;
+          support32Bit = true;
         };
+        pulse.enable = true;
       };
     };
 
